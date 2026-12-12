@@ -95,13 +95,25 @@
   }
 
   if (url.indexOf("mtop.alibaba.emas.publish.update.get") >= 0) {
-    if (data && data.hasUpdate !== false) {
-      data.hasUpdate = false;
-      changed = true;
+    let isDamai = false;
+    if (data && Array.isArray(data.updateInfo)) {
+      for (let i = 0; i < data.updateInfo.length; i++) {
+        const it = data.updateInfo[i] || {};
+        if (String(it.applicationId) === "60529" || String(it.productId) === "133") {
+          isDamai = true;
+          break;
+        }
+      }
     }
-    if (data && data.updateInfo) {
-      delete data.updateInfo;
-      changed = true;
+    if (isDamai) {
+      if (data.hasUpdate !== false) {
+        data.hasUpdate = false;
+        changed = true;
+      }
+      if (data.updateInfo) {
+        delete data.updateInfo;
+        changed = true;
+      }
     }
   }
 
@@ -209,7 +221,10 @@
     };
 
     if (CFG.hide_home_hotitem) BLACK.pioneer_home_hotitem_v2 = 1;
-    if (CFG.hide_home_hotshow) BLACK.pioneer_home_hotshow_v2 = 1;
+    if (CFG.hide_home_hotshow) {
+      BLACK.pioneer_home_hotshow_v2 = 1;
+      BLACK.dm_hkmo_hot_movie = 1;
+    }
     if (CFG.hide_home_movie_coming) BLACK.dm_pier_movie_recommmend_show = 1;
 
     function prune(list) {
