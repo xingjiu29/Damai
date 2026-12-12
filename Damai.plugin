@@ -2,6 +2,7 @@
 #!desc = 移除开屏广告、弹窗广告、更新提示、首页推荐/榜单/电影卡片、分类页 banner、搜索发现与热搜、我的页 banner
 #!author = 杏九
 #!tag = 去广告
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/e8/1e/f7/e81ef7e2-43ad-7771-933d-46b6c4e50d32/AppIcon-0-0-1x_U007ephone-0-1-0-85-220.png/512x512bb.jpg
 #!loon_version = 3.5.3(1014)
 
 [Argument]
