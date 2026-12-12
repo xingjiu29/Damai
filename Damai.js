@@ -29,11 +29,17 @@
   }
 
   if (url.indexOf("mtop.damai.wireless.home.welcome") >= 0) {
-    dropArray(data, "adList");
+    if (data && data.adList) {
+      delete data.adList;
+      changed = true;
+    }
   }
 
   if (url.indexOf("mtop.damai.mec.popup.get") >= 0) {
-    dropArray(data, "show");
+    if (data && data.show) {
+      delete data.show;
+      changed = true;
+    }
   }
 
   if (url.indexOf("mtop.alibaba.emas.publish.update.get") >= 0) {
@@ -41,27 +47,37 @@
       data.hasUpdate = false;
       changed = true;
     }
-    dropArray(data, "updateInfo");
+    if (data && data.updateInfo) {
+      delete data.updateInfo;
+      changed = true;
+    }
   }
 
   if (url.indexOf("mtop.damai.wireless.user.my.content.get") >= 0) {
-    dropArray(data, "banner");
+    if (data && data.banner) {
+      delete data.banner;
+      changed = true;
+    }
   }
 
   if (url.indexOf("mtop.damai.search.pioneer.page.get") >= 0) {
     if (data) {
-      if (data.mightLike && typeof data.mightLike === "object") {
-        dropArray(data.mightLike, "wordList");
+      if (data.mightLike) {
+        delete data.mightLike;
+        changed = true;
       }
-      if (data.rankInfo && typeof data.rankInfo === "object") {
-        data.rankInfo = {};
+      if (data.rankInfo) {
+        delete data.rankInfo;
         changed = true;
       }
     }
   }
 
   if (url.indexOf("mtop.damai.search.tips.get") >= 0) {
-    dropArray(data, "result");
+    if (data && data.result) {
+      delete data.result;
+      changed = true;
+    }
   }
 
   if (url.indexOf("mtop.damai.wireless.ai.pageconfig") >= 0) {
@@ -71,7 +87,7 @@
         changed = true;
       }
       if (data.aiLottieUrl) {
-        data.aiLottieUrl = "";
+        delete data.aiLottieUrl;
         changed = true;
       }
     }
@@ -80,12 +96,20 @@
   if (url.indexOf("mtop.damai.mec.aristotle.get") >= 0) {
     const pageData = data && data.data;
     if (pageData && pageData.top && typeof pageData.top === "object") {
-      if (Array.isArray(pageData.top.keywords) && pageData.top.keywords.length > 0) {
-        pageData.top.keywords = [];
+      if (pageData.top.aiUrl) {
+        delete pageData.top.aiUrl;
         changed = true;
       }
-      if (pageData.top.aiUrl) {
-        pageData.top.aiUrl = "";
+      if (pageData.top.aiLottieUrl) {
+        delete pageData.top.aiLottieUrl;
+        changed = true;
+      }
+      if (pageData.top.aiLottieAmbientUrl) {
+        delete pageData.top.aiLottieAmbientUrl;
+        changed = true;
+      }
+      if (Array.isArray(pageData.top.keywords)) {
+        delete pageData.top.keywords;
         changed = true;
       }
     }
