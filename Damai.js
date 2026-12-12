@@ -21,6 +21,58 @@
   const data = root && root.data;
   let changed = false;
 
+  const ARG_KEYS = ["hide_home_hotitem", "hide_home_hotshow", "hide_home_movie_coming"];
+
+  function toBool(v, def) {
+    if (v === undefined || v === null || v === "") return def;
+    if (typeof v === "boolean") return v;
+    const s = String(v).toLowerCase().trim();
+    return s === "true" || s === "1" || s === "yes" || s === "on";
+  }
+
+  function parseArgs() {
+    const cfg = {};
+    for (let i = 0; i < ARG_KEYS.length; i++) cfg[ARG_KEYS[i]] = true;
+    if (typeof $argument === "undefined" || $argument === null) return cfg;
+    if (Array.isArray($argument)) {
+      for (let i = 0; i < ARG_KEYS.length && i < $argument.length; i++) {
+        cfg[ARG_KEYS[i]] = toBool($argument[i], true);
+      }
+      return cfg;
+    }
+    if (typeof $argument === "object") {
+      for (let i = 0; i < ARG_KEYS.length; i++) {
+        const k = ARG_KEYS[i];
+        if (k in $argument) cfg[k] = toBool($argument[k], true);
+      }
+      return cfg;
+    }
+    if (typeof $argument === "string") {
+      const t = $argument.trim();
+      if (t.charAt(0) === "[" && t.charAt(t.length - 1) === "]") {
+        const parts = t.slice(1, -1).split(",");
+        for (let i = 0; i < ARG_KEYS.length && i < parts.length; i++) {
+          cfg[ARG_KEYS[i]] = toBool(parts[i].trim().replace(/^["']|["']$/g, ""), true);
+        }
+        return cfg;
+      }
+      if (t.indexOf("=") >= 0) {
+        const pairs = t.split("&");
+        for (let i = 0; i < pairs.length; i++) {
+          const idx = pairs[i].indexOf("=");
+          if (idx > 0) {
+            const k = decodeURIComponent(pairs[i].slice(0, idx).trim());
+            const v = decodeURIComponent(pairs[i].slice(idx + 1).trim());
+            if (k in cfg) cfg[k] = toBool(v, true);
+          }
+        }
+      }
+    }
+    return cfg;
+  }
+
+  const CFG = parseArgs();
+
   function dropArray(obj, key) {
     if (obj && Array.isArray(obj[key]) && obj[key].length > 0) {
       obj[key] = [];
@@ -54,8 +106,34 @@
   }
 
   if (url.indexOf("mtop.damai.wireless.user.my.content.get") >= 0) {
-    if (data && data.banner) {
-      delete data.banner;
+    if (data) {
+      if (data.banner) {
+        delete data.banner;
+        changed = true;
+      }
+      if (data.performFilmVip) {
+        delete data.performFilmVip;
+        changed = true;
+      }
+    }
+  }
+
+  if (url.indexOf("mtop.damai.wireless.mypage.feed") >= 0) {
+    if (data) {
+      if (data.feedCard) {
+        delete data.feedCard;
+        changed = true;
+      }
+      if (data.hasNext !== false) {
+        data.hasNext = false;
+        changed = true;
+      }
+    }
+  }
+
+  if (url.indexOf("mtop.damai.wireless.content.my.list") >= 0) {
+    if (data && data.card) {
+      delete data.card;
       changed = true;
     }
   }
@@ -116,21 +194,23 @@
 
     const BLACK = {
       dm_pioneer_home_pf_broadcast_with_wantcount: 1,
-      pioneer_home_hotitem_v2: 1,
-      pioneer_home_hotshow_v2: 1,
       dm_pioneer_function_area_with_city_rank: 1,
       dm_home_supper_banner: 1,
-      dm_pier_movie_recommmend_show: 1,
       dm_pioneer_home_feed: 1,
       dm_channel_member_profit: 1,
       dm_channel_commom_banner: 1,
       dm_pioneer_category_task: 1,
+      dm_pioneer_banner_card: 1,
       dm_pier_movie_marketing_card: 1,
       dm_pier_movie_recommend_card: 1,
       dm_pier_movie_preview: 1,
       dm_pier_movie_feed: 1,
       dm_artiste_feed: 1
     };
+
+    if (CFG.hide_home_hotitem) BLACK.pioneer_home_hotitem_v2 = 1;
+    if (CFG.hide_home_hotshow) BLACK.pioneer_home_hotshow_v2 = 1;
+    if (CFG.hide_home_movie_coming) BLACK.dm_pier_movie_recommmend_show = 1;
 
     function prune(list) {
       const out = [];
